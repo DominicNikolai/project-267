@@ -1,0 +1,60 @@
+$transp: rgba(255, 255, 255, 0);
+
+$colors-warm: purple, deeppink, crimson, orange, gold, tomato, coral;
+
+$warm: (
+  colors: $colors-warm,
+  bg-color: lightcoral
+);
+
+$colors-cold: lightblue, skyblue, aquamarine, skyblue, darkturquoise;
+
+$cold: (
+  colors: $colors-cold,
+  bg-color: lightcyan
+);
+
+@function gradient($colors, $direct: circle at center) {
+  $out: $transp;
+
+  @for $item from 1 through length($colors) {
+    $color: nth($colors, $item);
+    $one-step: percentage(1 / length($colors));
+    $pos: percentage($item/length($colors));
+
+    $out-begin: $color $pos - $one-step + 2;
+    $out-mid: $color $pos - $one-step/3;
+    $out-mid-tr: $transp $pos - $one-step/2;
+    $out-end: $transp $pos;
+    $out: append($out, $out-begin, comma);
+    $out: append($out, $out-mid, comma);
+    $out: append($out, $out-mid-tr, comma);
+    $out: append($out, $out-end, comma);
+  }
+
+  @return $out;
+}
+
+@mixin gradient-set($colors-set: $cold) {
+  $grad-colors: map-get($colors-set, colors);
+  $bg-color: map-get($colors-set, bg-color);
+  $size: length($grad-colors);
+
+  background-image: radial-gradient(circle, gradient($grad-colors)),
+    radial-gradient(circle, gradient($grad-colors));
+  background-color: $bg-color;
+  background-size: #{$size}em #{$size}em;
+  background-position: 0 0, #{$size/2}em #{$size/2}em;
+}
+
+HTML,
+BODY {
+  height: 100%;
+}
+
+BODY {
+  @include gradient-set($cold);
+  /*  normal, multiply, screen, overlay, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color, luminosity;  */
+  background-blend-mode: multiply;
+  overflow: hidden;
+}
